@@ -1,0 +1,286 @@
+# Event-Driven Order Management & Transaction Processing System
+
+## Project Overview
+
+Develop an intermediate-to-advanced Python backend application that manages customer orders, product inventory, simulated payment transactions, and asynchronous order processing using an event-driven architecture.
+
+The project focuses on backend engineering, database consistency, concurrency control, asynchronous communication, fault tolerance, security, maintainability, and automated testing.
+
+The application should be completed within approximately seven days while developing a practical understanding of Python backend technologies and system design concepts.
+
+## Project Objectives
+
+- Develop modular RESTful APIs using Python and FastAPI.
+- Implement relational database integration using PostgreSQL and SQLAlchemy.
+- Manage database schema changes using Alembic migrations.
+- Implement asynchronous order and payment processing using RabbitMQ.
+- Prevent inventory overselling through database transactions and row-level locking.
+- Maintain consistency between orders, inventory, transactions, and events.
+- Implement reliable event processing using idempotency, retries, dead-letter queues, and the transactional outbox pattern.
+- Improve product retrieval using Redis caching.
+- Implement JWT authentication and role-based access control.
+- Develop automated tests using Pytest.
+- Containerize the complete application using Docker and Docker Compose.
+
+## Technology Stack
+
+Backend Python, FastAPI, Pydantic, Uvicorn.
+
+Database PostgreSQL, SQLAlchemy 2.0, Psycopg, Alembic.
+
+Messaging RabbitMQ, Pika.
+
+Caching Redis, redis-py.
+
+Security JWT, PyJWT, pwdlib, Argon2.
+
+Testing Pytest, HTTPX, FastAPI TestClient.
+
+Logging Python Logging, structured logs, correlation IDs.
+
+Infrastructure Docker, Docker Compose.
+
+Development Tools Git, GitHub, VS Code, Postman, Swagger UI.
+
+Use stable, mutually compatible versions and verify official documentation before selecting dependencies.
+
+## System Architecture
+
+Implement a modular FastAPI application with independently running background processes.
+
+The architecture should contain
+
+- FastAPI REST API server.
+- Modular service layer.
+- PostgreSQL database.
+- SQLAlchemy ORM and session management.
+- Transactional outbox publisher.
+- RabbitMQ message broker.
+- Background order-processing consumer.
+- Redis caching layer.
+- Structured application logging.
+
+Use a modular monolith rather than a fully distributed microservices architecture to avoid unnecessary complexity.
+
+Initially use synchronous SQLAlchemy sessions and synchronous database-dependent FastAPI handlers. Explain asynchronous alternatives and their trade-offs where relevant.
+
+## Functional Requirements
+
+### Authentication and Authorization
+
+- Customer registration and login.
+- Secure password hashing.
+- JWT access tokens.
+- Protected API endpoints.
+- Customer and administrator roles.
+- Resource ownership validation.
+
+### Product Management
+
+- Create, retrieve, update and deactivate products.
+- Product pricing and SKU management.
+- Product detail caching.
+- Administrator-only modification permissions.
+
+### Inventory Management
+
+- Track available and reserved inventory.
+- Reserve inventory during order creation.
+- Consume reservations following successful payments.
+- Release inventory following failed payments.
+- Prevent negative inventory and concurrent overselling.
+
+### Order Management
+
+- Create orders containing multiple products.
+- Calculate order totals using authoritative database prices.
+- Store historical product prices.
+- Track order status.
+- Retrieve customer order history.
+- Prevent duplicate orders using idempotency keys.
+
+### Transaction Processing
+
+- Simulate successful and declined payments.
+- Store payment transaction records.
+- Update order statuses.
+- Maintain consistency between payment results and inventory reservations.
+- Prevent duplicate payment effects.
+
+### Event-Driven Processing
+
+- Publish order-created events through RabbitMQ.
+- Configure exchanges, queues, bindings and routing keys.
+- Process orders through a separate background consumer.
+- Implement durable messaging and publisher confirms.
+- Acknowledge messages only after successful database commits.
+- Handle duplicate events and message redelivery.
+- Implement bounded retries and dead-letter handling.
+- Use a transactional outbox to maintain database-to-message consistency.
+
+### Redis Caching
+
+- Implement cache-aside for product information.
+- Configure cache expiration.
+- Invalidate cached products following committed updates.
+- Fall back to PostgreSQL when Redis becomes unavailable.
+- Never use cached inventory or prices for critical order validation.
+
+## Database Design
+
+The proposed database schema includes
+
+- users
+- products
+- inventory
+- orders
+- order_items
+- inventory_reservations
+- payment_transactions
+- outbox_events
+- processed_events
+
+Implement appropriate relationships, foreign keys, unique constraints, check constraints, indexes and transaction boundaries.
+
+Use Decimal and PostgreSQL NUMERIC for monetary values.
+
+## Application Workflow
+
+1. A customer authenticates and places an order.
+2. FastAPI validates the request.
+3. PostgreSQL locks the relevant inventory rows.
+4. Available inventory is validated and reserved.
+5. The order, order items, inventory reservations and outbox event are committed in one transaction.
+6. The API returns an accepted response.
+7. The outbox publisher publishes the event to RabbitMQ.
+8. The background consumer receives the event.
+9. The consumer performs simulated payment processing.
+10. A successful payment confirms the order and consumes reserved inventory.
+11. A declined payment marks the order as failed and releases reserved inventory.
+12. The consumer commits the changes and acknowledges the message.
+13. The customer retrieves the updated order status.
+
+## Order Lifecycle
+
+- PENDING_PAYMENT
+- CONFIRMED
+- PAYMENT_FAILED
+- REVIEW_REQUIRED
+
+Technical failures should be distinguished from legitimate payment declines.
+
+## Reliability Requirements
+
+The application must correctly handle
+
+- Insufficient inventory.
+- Concurrent requests for the last available product.
+- Failed simulated payments.
+- RabbitMQ unavailability.
+- Consumer crashes and restarts.
+- Duplicate HTTP requests.
+- Duplicate message deliveries.
+- Database transaction failures.
+- Redis unavailability.
+- Outdated cached data.
+- Unauthorized operations.
+- Unpublished outbox events.
+- Exhausted processing retries.
+
+Prioritize data integrity and recoverable processing rather than claiming exactly-once message delivery.
+
+## Development Roadmap
+
+Day 1 Project initialization, FastAPI architecture, Pydantic, PostgreSQL, SQLAlchemy and Alembic.
+
+Day 2 Authentication, authorization, product management and inventory APIs.
+
+Day 3 Order management, database transactions, indexing, row-level locking and concurrency control.
+
+Day 4 RabbitMQ, event publishing, transactional outbox, background consumers and simulated payments.
+
+Day 5 Idempotency, retries, failure recovery, dead-letter handling and Redis caching.
+
+Day 6 Structured logging, centralized exception handling, Pytest and integration testing.
+
+Day 7 Docker deployment, end-to-end validation, debugging, documentation and interview preparation.
+
+## Testing Requirements
+
+Implement meaningful unit, integration, concurrency and end-to-end tests covering authentication, authorization, orders, inventory, payments, transaction rollback, duplicate events, consumer failures and cache invalidation.
+
+Use PostgreSQL for transaction and concurrency integration tests.
+
+## Project Deliverables
+
+- Functional FastAPI backend application.
+- PostgreSQL database integration.
+- SQLAlchemy models and Alembic migrations.
+- RabbitMQ producer and background consumer.
+- Transactional outbox and idempotency implementation.
+- Redis caching.
+- JWT authentication and role-based access control.
+- Structured logging and centralized exception handling.
+- Automated Pytest test suite.
+- Docker and Docker Compose configuration.
+- Professional GitHub repository.
+- README.md.
+- ARCHITECTURE.md.
+- PROJECT_STATUS.md.
+- Architecture and ER diagrams.
+- API and event-flow documentation.
+- Setup and execution instructions.
+- Project limitations and future enhancements.
+- Technical interview preparation material.
+- Resume and LinkedIn descriptions based on completed functionality.
+
+## Project Scope and Limitations
+
+The project is a personal backend engineering application, not a production-ready commercial platform.
+
+Use simulated payments rather than a real payment gateway. A frontend application is not required; use Swagger UI and Postman for demonstration.
+
+Avoid unnecessary microservices, Kubernetes deployments, distributed infrastructure, and advanced features that compromise the seven-day implementation schedule.
+
+Prioritize correctness, reliability, maintainability, and practical learning.
+
+## Asynchronous Email Notification System
+
+Implement an event-driven email notification system using RabbitMQ, SMTP, Python smtplib, Python EmailMessage, Jinja2, and Mailpit.
+
+### Requirements
+
+- Send welcome emails following customer registration.
+- Send order-received notifications following successful order creation.
+- Send payment receipts and order confirmation emails following successful payments.
+- Send payment failure notifications following declined payments.
+- Support optional low-stock alerts for administrators.
+- Use reusable HTML email templates with Jinja2.
+- Run an independent RabbitMQ notification consumer.
+- Publish notification-related business events through the transactional outbox.
+- Configure independent notification queues and routing keys.
+- Implement bounded retries and dead-letter handling for notification failures.
+- Maintain notification processing records in PostgreSQL.
+- Implement duplicate notification protection while documenting SMTP delivery limitations.
+- Ensure email delivery failures do not roll back successful business transactions.
+- Configure SMTP hosts, ports, credentials, sender addresses, and TLS settings using environment variables.
+- Use Mailpit as the local SMTP server and email testing inbox.
+- Include Mailpit in Docker Compose.
+- Support optional production SMTP configuration using AWS SES or another email provider.
+- Implement automated tests for email template rendering, notification processing, SMTP failures, retries, and duplicate event handling.
+
+### Additional Technologies
+
+SMTP, Python smtplib, Python email, Jinja2, and Mailpit. AWS SES is an optional production enhancement.
+
+### Additional Database Table
+
+Introduce a notifications table to track associated events, recipients, notification types, processing statuses, sending attempts, errors, and timestamps.
+
+### Architectural Requirements
+
+The notification worker must operate independently from the FastAPI server and order-processing worker.
+
+Business events must be published only after their corresponding database transactions commit. Notification failures must be retried independently without affecting successful order or payment transactions.
+
+Prioritize local Mailpit-based email testing. Real email delivery is not required for the initial seven-day implementation.

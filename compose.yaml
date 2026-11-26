@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_DB: order_management
+      POSTGRES_USER: order_app
+      POSTGRES_PASSWORD: order_app
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order_app -d order_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      ORDER_APP_APP_NAME: Event-Driven Order Management API
+      ORDER_APP_APP_ENV: development
+      ORDER_APP_DEBUG: "true"
+      ORDER_APP_DATABASE_URL: postgresql+psycopg://order_app:order_app@db:5432/order_management
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
+
