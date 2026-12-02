@@ -12,6 +12,11 @@ def health() -> HealthResponse:
 
 
 @router.get(
+    "/",
+    responses={status.HTTP_200_OK: {"description": "Hello World"}},
+)
+
+@router.get(
     "/health/ready",
     response_model=HealthResponse,
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Database unavailable"}},
